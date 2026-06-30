@@ -1,0 +1,741 @@
+/* ==========================================================================
+   Tactical Arknights UI Theme - OptiCore Router Sim
+   ========================================================================== */
+
+:root {
+    /* Color Palette */
+    --bg-main: #07050b;
+    --card-bg: rgba(14, 11, 22, 0.92);
+    --card-header-bg: #151121;
+    --accent-primary: #7f5af0;
+    --accent-primary-glow: rgba(127, 90, 240, 0.4);
+    --accent-gold: #ff9f43;
+    --accent-gold-glow: rgba(255, 159, 67, 0.4);
+    --text-main: #e6e4eb;
+    --text-muted: #746f88;
+    --status-success: #00ffbc;
+    --status-success-glow: rgba(0, 255, 188, 0.2);
+    --status-error: #ff4d4d;
+    --status-error-glow: rgba(255, 77, 77, 0.2);
+    --terminal-bg: #030205;
+
+    /* Fonts */
+    --font-heading: 'Share Tech', sans-serif;
+    --font-label: 'Barlow Condensed', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Spacing */
+    --border-color: rgba(127, 90, 240, 0.25);
+}
+
+/* Global Reset & Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-radius: 0 !important; /* Force sharp corners everywhere */
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Background Dotted Grid Pattern */
+.grid-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(rgba(127, 90, 240, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--accent-primary);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-gold);
+}
+
+/* Layout Container */
+.app-container {
+    position: relative;
+    z-index: 2;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    gap: 20px;
+}
+
+/* HEADER STYLING */
+.tactical-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--accent-primary);
+    padding-bottom: 15px;
+    margin-bottom: 10px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-box {
+    width: 50px;
+    height: 50px;
+}
+
+.logo-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.brand-title {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: normal;
+    letter-spacing: 2px;
+}
+
+.brand-title .accent-gold {
+    color: var(--accent-gold);
+}
+
+.brand-subtitle {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+}
+
+.status-panel {
+    display: flex;
+    gap: 24px;
+    background: rgba(21, 17, 33, 0.6);
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.status-label {
+    color: var(--text-muted);
+    font-family: var(--font-label);
+    letter-spacing: 1px;
+}
+
+.status-value {
+    font-weight: 600;
+}
+
+.status-online {
+    color: var(--status-success);
+    text-shadow: 0 0 8px var(--status-success-glow);
+}
+
+.text-gold {
+    color: var(--accent-gold);
+}
+
+.font-mono {
+    font-family: var(--font-mono);
+}
+
+/* GRID SYSTEM */
+.tactical-grid {
+    display: grid;
+    grid-template-columns: 450px 1fr;
+    gap: 20px;
+    flex-grow: 1;
+}
+
+.grid-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* TACTICAL CARD COMPONENT */
+.tactical-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Card Bevel Effect (Bottom-Right Cut) */
+.tactical-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 15px;
+    height: 15px;
+    background-color: var(--bg-main);
+    clip-path: polygon(100% 0, 0 100%, 100% 100%);
+    z-index: 3;
+}
+
+.tactical-card {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+}
+
+.card-header {
+    background-color: var(--card-header-bg);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-title {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.header-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: rgba(127, 90, 240, 0.15);
+    color: var(--accent-primary);
+    border: 1px solid var(--accent-primary);
+    padding: 2px 6px;
+    letter-spacing: 0.5px;
+}
+
+.card-body {
+    padding: 16px;
+    position: relative;
+    flex-grow: 1;
+}
+
+/* FORM STYLING */
+.form-group {
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--text-main);
+}
+
+.field-desc {
+    font-family: var(--font-body);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Custom Select Dropdown with Beveled Edge */
+.custom-select-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.tactical-select {
+    width: 100%;
+    background: rgba(7, 5, 11, 0.8);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 10px 12px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.tactical-select:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 8px var(--accent-gold-glow);
+}
+
+.select-arrow {
+    position: absolute;
+    right: 12px;
+    font-size: 10px;
+    color: var(--accent-primary);
+    pointer-events: none;
+}
+
+.tactical-select:focus + .select-arrow {
+    color: var(--accent-gold);
+}
+
+/* Custom Input with Unit Label */
+.input-unit-container {
+    display: flex;
+    position: relative;
+}
+
+.tactical-input {
+    flex-grow: 1;
+    background: rgba(7, 5, 11, 0.8);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 10px 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.tactical-input:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 8px var(--accent-gold-glow);
+}
+
+.input-unit {
+    background: rgba(127, 90, 240, 0.15);
+    border: 1px solid var(--border-color);
+    border-left: none;
+    color: var(--accent-primary);
+    font-family: var(--font-label);
+    font-weight: bold;
+    font-size: 12px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.tactical-input:focus + .input-unit {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+}
+
+/* PRIMARY BEVELED BUTTON */
+.tactical-button {
+    width: 100%;
+    height: 48px;
+    position: relative;
+    background: linear-gradient(135deg, var(--accent-primary) 0%, #5b3cc4 100%);
+    border: none;
+    color: var(--text-main);
+    font-family: var(--font-label);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 2;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+.tactical-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--accent-gold);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.3s ease;
+}
+
+.tactical-button:hover {
+    color: var(--bg-main);
+    box-shadow: 0 0 15px var(--accent-gold-glow);
+}
+
+.tactical-button:hover::before {
+    opacity: 1;
+}
+
+.tactical-button:active {
+    transform: scale(0.98);
+}
+
+/* CRT CONSOLE TERMINAL */
+.terminal-card {
+    flex-grow: 1;
+    min-height: 250px;
+}
+
+.terminal-container {
+    position: relative;
+    background-color: var(--terminal-bg);
+    flex-grow: 1;
+    overflow: hidden;
+    border-top: 1px solid var(--border-color);
+}
+
+/* CRT Scanlines and Flicker Overlay */
+.crt-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.04));
+    background-size: 100% 4px, 6px 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.terminal-body {
+    padding: 15px;
+    height: 100%;
+    max-height: 280px;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: rgba(230, 228, 235, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.terminal-line {
+    word-break: break-all;
+    line-height: 1.4;
+}
+
+.prompt-symbol {
+    color: var(--accent-gold);
+    margin-right: 6px;
+    font-weight: bold;
+}
+
+.terminal-accent-text {
+    color: var(--accent-primary);
+}
+
+.terminal-success-text {
+    color: var(--status-success);
+}
+
+.terminal-error-text {
+    color: var(--status-error);
+}
+
+/* METRICS GRID */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.metric-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    display: flex;
+    position: relative;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Accent Bar on Left */
+.metric-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background-color: var(--accent-primary);
+}
+
+.cpu-metric .metric-accent {
+    background-color: var(--accent-primary);
+}
+
+.memory-metric .metric-accent {
+    background-color: var(--accent-primary);
+}
+
+.delay-metric .metric-accent {
+    background-color: var(--accent-gold);
+}
+
+.metric-content {
+    padding-left: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.metric-label {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+}
+
+.metric-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--text-main);
+    margin: 8px 0;
+}
+
+.metric-unit {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-left: 4px;
+}
+
+.metric-footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.indicator-led {
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.status-ok {
+    background-color: var(--status-success);
+    box-shadow: 0 0 8px var(--status-success-glow);
+}
+
+.status-warn {
+    background-color: var(--accent-gold);
+    box-shadow: 0 0 8px var(--accent-gold-glow);
+}
+
+.status-error {
+    background-color: var(--status-error);
+    box-shadow: 0 0 8px var(--status-error-glow);
+}
+
+.metric-desc {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.corner-cross {
+    position: absolute;
+    bottom: 4px;
+    right: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(127, 90, 240, 0.4);
+    pointer-events: none;
+}
+
+/* CHART CARD */
+.chart-card {
+    flex-grow: 0;
+}
+
+.chart-body {
+    padding: 16px;
+    background: rgba(3, 2, 5, 0.6);
+}
+
+.chart-container-wrapper {
+    position: relative;
+    height: 260px;
+    width: 100%;
+}
+
+/* RESULTS CARD WITH TABS */
+.results-card {
+    flex-grow: 1;
+}
+
+.tabs-container {
+    display: flex;
+    background-color: var(--card-header-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    padding: 12px 24px;
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.tab-btn:hover {
+    color: var(--text-main);
+}
+
+.tab-btn.active {
+    color: var(--accent-gold);
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--accent-gold);
+    box-shadow: 0 0 8px var(--accent-gold-glow);
+}
+
+.export-btn {
+    margin-left: auto;
+    background-color: rgba(255, 159, 67, 0.1);
+    color: var(--accent-gold);
+    border-left: 1px solid var(--border-color);
+}
+
+.export-btn:hover {
+    background-color: var(--accent-gold);
+    color: var(--bg-main);
+}
+
+.results-body {
+    padding: 0;
+    overflow: hidden;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.table-wrapper {
+    overflow-y: auto;
+    max-height: 240px;
+}
+
+/* Tactical Table Styling */
+.tactical-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align: left;
+}
+
+.tactical-table th {
+    background-color: rgba(21, 17, 33, 0.9);
+    color: var(--text-muted);
+    font-family: var(--font-label);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.tactical-table td {
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(127, 90, 240, 0.1);
+    color: var(--text-main);
+}
+
+.tactical-table tr:hover {
+    background-color: rgba(127, 90, 240, 0.05);
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* FOOTER STYLING */
+.tactical-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 15px;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+/* RESPONSIVENESS */
+@media (max-width: 1200px) {
+    .tactical-grid {
+        grid-template-columns: 1fr;
+    }
+    .col-left {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .tactical-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    .status-panel {
+        flex-direction: column;
+        gap: 8px;
+    }
+}

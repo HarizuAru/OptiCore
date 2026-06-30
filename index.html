@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiCore // Router Performance Terminal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Share+Tech&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Background grid overlay -->
+    <div class="grid-overlay"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="tactical-header">
+            <div class="header-left">
+                <div class="logo-box">
+                    <svg viewBox="0 0 100 100" class="logo-svg">
+                        <polygon points="50,5 95,30 95,70 50,95 5,70 5,30" fill="none" stroke="#7f5af0" stroke-width="4"/>
+                        <polygon points="50,15 85,35 85,65 50,85 15,65 15,35" fill="none" stroke="#ff9f43" stroke-width="2"/>
+                        <line x1="50" y1="5" x2="50" y2="95" stroke="#7f5af0" stroke-width="2" stroke-dasharray="5 5"/>
+                        <circle cx="50" cy="50" r="10" fill="#ff9f43"/>
+                    </svg>
+                </div>
+                <div class="brand-info">
+                    <h1 class="brand-title">OPTICORE <span class="accent-gold">// ROUTER_SIM</span></h1>
+                    <p class="brand-subtitle">DISCRETE-EVENT SIMULATION & PERFORMANCE DIAGNOSTICS</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-panel">
+                    <div class="status-item">
+                        <span class="status-label">SYS_STATUS:</span>
+                        <span class="status-value status-online">ONLINE</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">SYS_MODE:</span>
+                        <span class="status-value font-mono text-gold">FULL_FACTORIAL</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">LOC_TIME:</span>
+                        <span class="status-value font-mono" id="live-timer">16:48:10</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="tactical-grid">
+            
+            <!-- LEFT COLUMN: CONTROL PANEL & CRT TERMINAL -->
+            <div class="grid-column col-left">
+                
+                <!-- CONTROL PANEL -->
+                <section class="tactical-card control-panel-card">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <span class="text-gold">//</span> EX_01 // CONTROL_PANEL
+                        </div>
+                        <div class="header-badge">CNTRL.SYS</div>
+                    </div>
+                    <div class="card-body">
+                        <form id="sim-control-form" onsubmit="event.preventDefault();">
+                            <!-- Protocol Select -->
+                            <div class="form-group">
+                                <label for="param-protocol">ROUTING PROTOCOL</label>
+                                <div class="custom-select-container">
+                                    <select id="param-protocol" class="tactical-select">
+                                        <option value="OSPF">OSPF (HIGH MEM BASELINE, LOW CPU)</option>
+                                        <option value="EIGRP">EIGRP (LOW MEM BASELINE, HIGH CPU)</option>
+                                    </select>
+                                    <span class="select-arrow">▼</span>
+                                </div>
+                                <span class="field-desc">OSPF: 80MB base, 5µs/pkt. EIGRP: 40MB base, 8µs/pkt.</span>
+                            </div>
+
+                            <!-- ACL Entries -->
+                            <div class="form-group">
+                                <label for="param-acl">ACL ENTRIES (LINES)</label>
+                                <div class="custom-select-container">
+                                    <select id="param-acl" class="tactical-select">
+                                        <option value="10">10 LINES (0.2 µs DELAY)</option>
+                                        <option value="100">100 LINES (2.0 µs DELAY)</option>
+                                        <option value="1000">1000 LINES (20.0 µs DELAY)</option>
+                                    </select>
+                                    <span class="select-arrow">▼</span>
+                                </div>
+                                <span class="field-desc">Packet delay scales linearly at 0.02 µs per line.</span>
+                            </div>
+
+                            <!-- Background Traffic -->
+                            <div class="form-group">
+                                <label for="param-traffic">BACKGROUND TRAFFIC RATE</label>
+                                <div class="custom-select-container">
+                                    <select id="param-traffic" class="tactical-select">
+                                        <option value="Low">LOW (10,000 PPS)</option>
+                                        <option value="Medium">MEDIUM (50,000 PPS)</option>
+                                        <option value="High">HIGH (100,000 PPS)</option>
+                                    </select>
+                                    <span class="select-arrow">▼</span>
+                                </div>
+                                <span class="field-desc">Mean inter-arrival: Low=100µs, Med=20µs, High=10µs.</span>
+                            </div>
+
+                            <!-- Custom PPS input (nested unit) -->
+                            <div class="form-group">
+                                <label for="param-custom-pps">CUSTOM TRAFFIC RATE</label>
+                                <div class="input-unit-container">
+                                    <input type="number" id="param-custom-pps" class="tactical-input" min="1000" max="200000" placeholder="e.g. 75000">
+                                    <span class="input-unit">PPS</span>
+                                </div>
+                                <span class="field-desc">Overrides background preset if specified.</span>
+                            </div>
+
+                            <!-- Simulation Duration -->
+                            <div class="form-group">
+                                <label for="param-duration">SIMULATION TIME</label>
+                                <div class="input-unit-container">
+                                    <input type="number" id="param-duration" class="tactical-input" min="0.1" max="10.0" step="0.1" value="1.0">
+                                    <span class="input-unit">SEC</span>
+                                </div>
+                            </div>
+
+                            <!-- Run Button -->
+                            <button type="button" id="btn-run-sim" class="tactical-button btn-primary">
+                                <span class="btn-text">INITIALIZE & RUN SIMULATION</span>
+                                <span class="btn-skew-decoration"></span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- CONSOLE TERMINAL -->
+                <section class="tactical-card terminal-card">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <span class="text-gold">//</span> EX_02 // SYSTEM_CONSOLE
+                        </div>
+                        <div class="header-badge">PRTS.LOG</div>
+                    </div>
+                    <div class="terminal-container">
+                        <div class="crt-overlay"></div>
+                        <div class="terminal-body" id="console-log">
+                            <div class="terminal-line"><span class="prompt-symbol">&gt;&gt;</span> PRTS v4.2.1 initialized.</div>
+                            <div class="terminal-line"><span class="prompt-symbol">&gt;&gt;</span> Awaiting simulation parameters from CONTROL_PANEL...</div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN: METRICS, CHARTS & RESULTS -->
+            <div class="grid-column col-right">
+                
+                <!-- METRICS GRID -->
+                <div class="metrics-grid">
+                    <!-- CPU UTILIZATION -->
+                    <div class="metric-card cpu-metric">
+                        <div class="metric-accent"></div>
+                        <div class="metric-content">
+                            <div class="metric-label">CPU UTILIZATION</div>
+                            <div class="metric-value font-mono" id="metric-cpu">0.00<span class="metric-unit">%</span></div>
+                            <div class="metric-footer">
+                                <span class="indicator-led status-ok" id="led-cpu"></span>
+                                <span class="metric-desc" id="desc-cpu">IDLE</span>
+                            </div>
+                        </div>
+                        <div class="corner-cross">+</div>
+                    </div>
+
+                    <!-- MEMORY UTILIZATION -->
+                    <div class="metric-card memory-metric">
+                        <div class="metric-accent"></div>
+                        <div class="metric-content">
+                            <div class="metric-label">AVG MEMORY USAGE</div>
+                            <div class="metric-value font-mono" id="metric-mem">0.00<span class="metric-unit">MB</span></div>
+                            <div class="metric-footer">
+                                <span class="indicator-led status-ok" id="led-mem"></span>
+                                <span class="metric-desc" id="desc-mem">STABLE</span>
+                            </div>
+                        </div>
+                        <div class="corner-cross">+</div>
+                    </div>
+
+                    <!-- FORWARDING DELAY -->
+                    <div class="metric-card delay-metric">
+                        <div class="metric-accent"></div>
+                        <div class="metric-content">
+                            <div class="metric-label">AVG FORWARDING DELAY</div>
+                            <div class="metric-value font-mono" id="metric-delay">0.00<span class="metric-unit">µs</span></div>
+                            <div class="metric-footer">
+                                <span class="indicator-led status-ok" id="led-delay"></span>
+                                <span class="metric-desc" id="desc-delay">NOMINAL</span>
+                            </div>
+                        </div>
+                        <div class="corner-cross">+</div>
+                    </div>
+                </div>
+
+                <!-- SCIENTIFIC CHARTS -->
+                <section class="tactical-card chart-card">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <span class="text-gold">//</span> EX_03 // PERFORMANCE_DIAGNOSTIC_CHARTS
+                        </div>
+                        <div class="header-badge">DIAG.GRPH</div>
+                    </div>
+                    <div class="card-body chart-body">
+                        <div class="chart-container-wrapper">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RESULTS SECTION -->
+                <section class="tactical-card results-card">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <span class="text-gold">//</span> EX_04 // FULL_FACTORIAL_EXPERIMENT_DATA
+                        </div>
+                        <div class="header-badge">DATA.MATRX</div>
+                    </div>
+                    <div class="tabs-container">
+                        <button class="tab-btn active" onclick="switchTab('factorial')">18-RUN FULL FACTORIAL</button>
+                        <button class="tab-btn" onclick="switchTab('custom')">CUSTOM RUN HISTORY</button>
+                        <button class="tab-btn export-btn" id="btn-export-csv">EXPORT CSV</button>
+                    </div>
+                    <div class="card-body results-body">
+                        <!-- Table for Full Factorial -->
+                        <div class="table-wrapper tab-content active" id="tab-factorial">
+                            <table class="tactical-table">
+                                <thead>
+                                    <tr>
+                                        <th>RUN</th>
+                                        <th>PROTOCOL</th>
+                                        <th>ACL (LINES)</th>
+                                        <th>TRAFFIC (PPS)</th>
+                                        <th>CPU UTIL (%)</th>
+                                        <th>AVG MEM (MB)</th>
+                                        <th>DELAY (µs)</th>
+                                        <th>LOSS RATE (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="factorial-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Table for Custom History -->
+                        <div class="table-wrapper tab-content" id="tab-custom">
+                            <table class="tactical-table">
+                                <thead>
+                                    <tr>
+                                        <th>TIMESTAMP</th>
+                                        <th>PROTOCOL</th>
+                                        <th>ACL (LINES)</th>
+                                        <th>TRAFFIC (PPS)</th>
+                                        <th>CPU UTIL (%)</th>
+                                        <th>AVG MEM (MB)</th>
+                                        <th>DELAY (µs)</th>
+                                        <th>LOSS RATE (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="custom-table-body">
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted">No custom simulations run yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="tactical-footer">
+            <div class="footer-left">
+                RHODES ISLAND TACTICAL SYSTEM // OPTICORE PERFORMANCE ANALYZER v1.0
+            </div>
+            <div class="footer-right">
+                [PROJECT CODENAME: OPTICORE] // CONFIDENTIAL // AUTHORIZED ACCESS ONLY
+            </div>
+        </footer>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
